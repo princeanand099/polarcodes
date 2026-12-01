@@ -812,8 +812,8 @@ theorem prop_2_2_D3_channelEquiv {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1 / 2)
 theorem dual_isoEquiv_of_purification {d E : Type} [Fintype d] [DecidableEq d]
     [Fintype E] [DecidableEq E] (W : CQChannel d)
     (A₀ A₁ : Matrix d E ℂ)
-    (hA₀ : A₀ * A₀ᴴ = (W.out false).mat)
-    (hA₁ : A₁ * A₁ᴴ = (W.out true).mat) :
+    (hA₀ : A₀ * A₀.conjTranspose = (W.out false).mat)
+    (hA₁ : A₁ * A₁.conjTranspose = (W.out true).mat) :
     W.dual.IsoEquiv (purificationalDual W A₀ A₁ hA₀ hA₁) := by
   have h := PolarCodes.dual_isoEquiv_of_purification (toPolarCQChannel W) A₀ A₁ hA₀ hA₁
   exact isoEquiv_of_polar (fun b ↦ by cases b <;> rfl) (fun b ↦ by cases b <;> rfl) h
