@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prince Anand
 -/
 import ChallengeDefs
+import ChallengeDualityDefs
 
 namespace PolarCodesChallenge
 
@@ -87,6 +88,8 @@ theorem theorem_1_2a_pure {d₁ d₂ : Type} [Fintype d₁] [DecidableEq d₁]
     (CQChannel.varCombine W₁ W₂).condEntropy ≤ 1 - gc (1 - W₁.condEntropy) (1 - W₂.condEntropy) ∧
     W₁.condEntropy + W₂.condEntropy - 1 + gc (1 - W₁.condEntropy) (1 - W₂.condEntropy) ≤
       (CQChannel.checkCombine W₁ W₂).condEntropy ∧
+    gq W₁.condEntropy W₂.condEntropy ≤
+      W₁.condEntropy + W₂.condEntropy - 1 + gc (1 - W₁.condEntropy) (1 - W₂.condEntropy) ∧
     gq W₁.condEntropy W₂.condEntropy ≤ (CQChannel.checkCombine W₁ W₂).condEntropy := by
   sorry
 
@@ -94,6 +97,7 @@ theorem theorem_1_2a_classical {d₁ d₂ : Type} [Fintype d₁] [DecidableEq d�
     [Fintype d₂] [DecidableEq d₂] (W₁ : CQChannel d₁) (W₂ : CQChannel d₂)
     (hW₂ : W₂.IsClassical) :
     gc W₁.condEntropy W₂.condEntropy ≤ (CQChannel.checkCombine W₁ W₂).condEntropy ∧
+    gq W₁.condEntropy W₂.condEntropy ≤ gc W₁.condEntropy W₂.condEntropy ∧
     gq W₁.condEntropy W₂.condEntropy ≤ (CQChannel.checkCombine W₁ W₂).condEntropy := by
   sorry
 
@@ -109,6 +113,11 @@ theorem prop_4_2_four_branch {d₁ d₂ : Type} [Fintype d₁] [DecidableEq d₁
 theorem theorem_1_2b_linear_splitting {d : Type} [Fintype d] [DecidableEq d] (W : CQChannel d) :
     W.minusChannel.condEntropy - W.condEntropy = W.condEntropy - W.plusChannel.condEntropy ∧
     theta0 * W.condEntropy * (1 - W.condEntropy) ≤ W.minusChannel.condEntropy - W.condEntropy := by
+  sorry
+
+theorem theorem_1_2b_endpoint_scaling :
+    Filter.Tendsto (fun δ : ℝ ↦ deltaGap δ (1 - (2 : ℝ) ^ (-δ)) / δ)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 1) := by
   sorry
 
 theorem theorem_1_2b_potential_contraction {d : Type} [Fintype d] [DecidableEq d]
@@ -153,6 +162,34 @@ theorem theorem_1_3_equatorial_equality_relEntropy {x : ℝ} (hx0 : 0 ≤ x) (hx
       1 - h2 (binConv (h2Inv (1 -
         (relEntropy (dephaseState 0 le_rfl (by norm_num) (equatorialState x hx0 hx1))
           (dephaseState (1 / 2) (by norm_num) (by norm_num) (equatorialState x hx0 hx1))).toReal)) p) := by
+  sorry
+
+theorem prop_2_2_D1 {d : Type} [Fintype d] [DecidableEq d] (W : CQChannel d) :
+    W.condEntropy + W.dual.condEntropy = 1 := by
+  sorry
+
+theorem prop_2_2_D2_channelEquiv {d₁ d₂ : Type} [Fintype d₁] [DecidableEq d₁]
+    [Fintype d₂] [DecidableEq d₂] (W₁ : CQChannel d₁) (W₂ : CQChannel d₂) :
+    (W₁.checkCombine W₂).dual.ChannelEquiv (W₁.dual.varCombine W₂.dual) ∧
+    (W₁.varCombine W₂).dual.ChannelEquiv (W₁.dual.checkCombine W₂.dual) := by
+  sorry
+
+theorem prop_2_2_D3_channelEquiv {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1 / 2)
+    {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
+    (bscChannel p hp0 (by linarith)).dual.ChannelEquiv
+      (pureChannel (1 - 2 * p) (by linarith) (by linarith)) ∧
+    (pureChannel (1 - 2 * p) (by linarith) (by linarith)).dual.ChannelEquiv
+      (bscChannel p hp0 (by linarith)) ∧
+    (becChannel ε hε0 hε1).dual.ChannelEquiv
+      (becChannel (1 - ε) (by linarith) (by linarith)) := by
+  sorry
+
+theorem dual_isoEquiv_of_purification {d E : Type} [Fintype d] [DecidableEq d]
+    [Fintype E] [DecidableEq E] (W : CQChannel d)
+    (A₀ A₁ : Matrix d E ℂ)
+    (hA₀ : A₀ * A₀ᴴ = (W.out false).mat)
+    (hA₁ : A₁ * A₁ᴴ = (W.out true).mat) :
+    W.dual.IsoEquiv (purificationalDual W A₀ A₁ hA₀ hA₁) := by
   sorry
 
 end PolarCodesChallenge

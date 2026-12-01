@@ -11,11 +11,16 @@
     "PolarCodesChallenge.theorem_1_2a_classical",
     "PolarCodesChallenge.prop_4_2_four_branch",
     "PolarCodesChallenge.theorem_1_2b_linear_splitting",
+    "PolarCodesChallenge.theorem_1_2b_endpoint_scaling",
     "PolarCodesChallenge.theorem_1_2b_potential_contraction",
     "PolarCodesChallenge.theorem_1_3_dephasing_sdpi",
     "PolarCodesChallenge.theorem_1_3_equatorial_equality",
     "PolarCodesChallenge.theorem_1_3_dephasing_sdpi_relEntropy",
-    "PolarCodesChallenge.theorem_1_3_equatorial_equality_relEntropy"
+    "PolarCodesChallenge.theorem_1_3_equatorial_equality_relEntropy",
+    "PolarCodesChallenge.prop_2_2_D1",
+    "PolarCodesChallenge.prop_2_2_D2_channelEquiv",
+    "PolarCodesChallenge.prop_2_2_D3_channelEquiv",
+    "PolarCodesChallenge.dual_isoEquiv_of_purification"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -37,6 +37,10 @@ name = "ChallengeDefs"
 srcDir = "comparator"
 
 [[lean_lib]]
+name = "ChallengeDualityDefs"
+srcDir = "comparator"
+
+[[lean_lib]]
 name = "Challenge"
 srcDir = "comparator"
 

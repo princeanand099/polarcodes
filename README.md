@@ -23,7 +23,7 @@ The Lean 4 development (pinned to `v4.35.0` in `lean-toolchain`, with Mathlib4 a
 | Theorem 1.3 (Nonlinear dephasing SDPI & equality) | `PolarCodes.theorem_1_3_dephasing_sdpi`, `PolarCodes.theorem_1_3_dephasing_sdpi_relEntropy`, `PolarCodes.theorem_1_3_equatorial_equality_relEntropy` | `PolarCodes/DephasingSDPI.lean`, `PolarCodes/Refinements.lean` |
 | Corollary 5.5 (Simultaneous CSS polarization) | `PolarCodes.corollary_5_5_simultaneous_css_polarization`, `PolarCodes.corollary_5_5_quantum_private_polar_coding` | `PolarCodes/MainTheorem.lean`, `PolarCodes/QuantumPolarCoding.lean` |
 | Corollary 5.5 (Operational wiretap & coherent CSS coding) | `PolarCodes.corollary_5_5_operational_quantum_private_polar_coding` | `PolarCodes/OperationalCorollary55.lean` |
-| Proposition 2.2 (Renes channel duality D1–D3) | `PolarCodes.prop_2_2_D1`, `PolarCodes.prop_2_2_D2_var_isoEquiv`, `PolarCodes.prop_2_2_D2_channelEquiv`, `PolarCodes.prop_2_2_D3_channelEquiv` | `PolarCodes/ChannelDuality.lean`, `PolarCodes/ChannelDualityEquiv.lean`, `PolarCodes/ChannelEquiv.lean` |
+| Proposition 2.2 (Renes channel duality D1–D3 & purification equivalence) | `PolarCodes.prop_2_2_D1`, `PolarCodes.prop_2_2_D2_var_isoEquiv`, `PolarCodes.prop_2_2_D2_channelEquiv`, `PolarCodes.prop_2_2_D3_channelEquiv`, `PolarCodes.dual_isoEquiv_of_purification` | `PolarCodes/ChannelDuality.lean`, `PolarCodes/ChannelDualityEquiv.lean`, `PolarCodes/ChannelEquiv.lean` |
 | Section 2.1 (Divergence & entropy characterizations) | `PolarCodes.one_sub_rootFidelity_le_traceDist`, `PolarCodes.traceDist_le_sqrt_one_sub_rootFidelity_sq`, `PolarCodes.hockeyStick_isGreatest`, `PolarCodes.hockeyStick_eq_sSup`, `PolarCodes.vonNeumannEntropy_mem_Icc`, `PolarCodes.relEntropy_eq_zero_iff`, `PolarCodes.qjs_eq_avg_relEntropy` | `PolarCodes/PhiAndFuchs.lean`, `PolarCodes/DivergenceCharacterizations.lean` |
 | Section 3 (Lemma 3.1, Eqs. 3.7–3.8, Lemma 3.2, Prop. 3.3) | `PolarCodes.strictConvexOn_phi`, `PolarCodes.relEntropy_frenkel_integral_of_suppSubset`, `PolarCodes.relEntropy_hockeyStick_integral_of_suppSubset`, `PolarCodes.lemma_3_2_hockeyStick_measure_equalSupport`, `PolarCodes.prop_3_3_qjjs` | `PolarCodes/PhiAndFuchs.lean`, `PolarCodes/RankDeficientFrenkel.lean`, `PolarCodes/Refinements.lean`, `PolarCodes/QJJS.lean` |
 | Section 4 (Lemma 4.1, Propositions 4.2–4.4) | `PolarCodes.lemma_4_1_gram_dephasing`, `PolarCodes.lemma_4_1_gram_dephasing_relEntropy`, `PolarCodes.prop_4_2_four_branch`, `PolarCodes.prop_4_3_asymptotic`, `PolarCodes.prop_4_4_potential_contraction_general` | `PolarCodes/GramDephasing.lean`, `PolarCodes/DivergenceCharacterizations.lean`, `PolarCodes/MrsGerber.lean`, `PolarCodes/ScalarSupplements.lean`, `PolarCodes/SplittingBounds.lean` |
@@ -46,7 +46,7 @@ lake env lean PolarCodes/AuditAxioms.lean
 lake comparator
 ```
 
-`PolarCodes/AuditAxioms.lean` checks axiom dependencies across 48 declarations (`propext`, `Classical.choice`, `Quot.sound`); `lake comparator` checks the 14 standalone challenge statements in `comparator/Challenge.lean` against `comparator/Solution.lean`.
+`PolarCodes/AuditAxioms.lean` checks axiom dependencies across 48 declarations (`propext`, `Classical.choice`, `Quot.sound`); `lake comparator` checks the 19 standalone challenge statements in `comparator/Challenge.lean` against `comparator/Solution.lean`.
 
 ## Repository Documentation
 

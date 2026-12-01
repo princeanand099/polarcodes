@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Prince Anand
 -/
 import ChallengeDefs
+import ChallengeDualityDefs
 import PolarCodes
 
 namespace PolarCodesChallenge
@@ -458,6 +459,40 @@ private lemma quantumEntanglementError_eq {d : Type} [Fintype d] [DecidableEq d]
            fun _ ↦ @Finset.mem_univ L.env L.fintypeEnv k⟩
   · intro _ _; rfl
 
+private lemma isoEquiv_of_polar {d₁ d₂ : Type} [Fintype d₁] [DecidableEq d₁]
+    [Fintype d₂] [DecidableEq d₂] {W₁ : CQChannel d₁} {W₂ : CQChannel d₂}
+    {W₁' : PolarCodes.CQChannel d₁} {W₂' : PolarCodes.CQChannel d₂}
+    (h₁ : ∀ b, (W₁.out b).mat = (W₁'.out b).mat)
+    (h₂ : ∀ b, (W₂.out b).mat = (W₂'.out b).mat)
+    (h : W₁'.IsoEquiv W₂') : W₁.IsoEquiv W₂ := by
+  rcases h with ⟨γ, hfin, hdec, V₁, V₂, hV₁, hV₂, heq⟩
+  refine ⟨γ, hfin, hdec, V₁, V₂, hV₁, hV₂, fun b ↦ ?_⟩
+  rw [h₁ b, h₂ b]
+  exact heq b
+
+private lemma channelEquiv_of_polar {d₁ d₂ : Type} [Fintype d₁] [DecidableEq d₁]
+    [Fintype d₂] [DecidableEq d₂] {W₁ : CQChannel d₁} {W₂ : CQChannel d₂}
+    {W₁' : PolarCodes.CQChannel d₁} {W₂' : PolarCodes.CQChannel d₂}
+    (h₁ : ∀ b, (W₁.out b).mat = (W₁'.out b).mat)
+    (h₂ : ∀ b, (W₂.out b).mat = (W₂'.out b).mat)
+    (h : W₁'.ChannelEquiv W₂') : W₁.ChannelEquiv W₂ := by
+  rcases h with ⟨𝒩, ℳ, hN, hM⟩
+  refine ⟨fromPolarCPTPMap 𝒩, fromPolarCPTPMap ℳ, fun b ↦ ?_, fun b ↦ ?_⟩
+  · have hmat : ((fromPolarCPTPMap 𝒩).apply (W₁.out b)).mat = (𝒩.apply (W₁'.out b)).mat := by
+      ext i j
+      change ∑ k : 𝒩.env, (𝒩.isom * (W₁.out b).mat * 𝒩.isom.conjTranspose) (i, k) (j, k) =
+        ∑ k : 𝒩.env, (𝒩.isom * (W₁'.out b).mat * 𝒩.isom.conjTranspose) (i, k) (j, k)
+      rw [h₁ b]
+    rw [hmat, h₂ b]
+    exact hN b
+  · have hmat : ((fromPolarCPTPMap ℳ).apply (W₂.out b)).mat = (ℳ.apply (W₂'.out b)).mat := by
+      ext i j
+      change ∑ k : ℳ.env, (ℳ.isom * (W₂.out b).mat * ℳ.isom.conjTranspose) (i, k) (j, k) =
+        ∑ k : ℳ.env, (ℳ.isom * (W₂'.out b).mat * ℳ.isom.conjTranspose) (i, k) (j, k)
+      rw [h₂ b]
+    rw [hmat, h₁ b]
+    exact hM b
+
 theorem theorem_1_1_quantum_polar_poly_blocklength :
     ∃ (μ C₀ : ℝ), 0 < μ ∧ 0 < C₀ ∧
       ∀ {d : Type} [Fintype d] [DecidableEq d] (W : CQChannel d)
@@ -671,15 +706,20 @@ theorem theorem_1_2a_pure {d₁ d₂ : Type} [Fintype d₁] [DecidableEq d₁]
     (CQChannel.varCombine W₁ W₂).condEntropy ≤ 1 - gc (1 - W₁.condEntropy) (1 - W₂.condEntropy) ∧
     W₁.condEntropy + W₂.condEntropy - 1 + gc (1 - W₁.condEntropy) (1 - W₂.condEntropy) ≤
       (CQChannel.checkCombine W₁ W₂).condEntropy ∧
+    gq W₁.condEntropy W₂.condEntropy ≤
+      W₁.condEntropy + W₂.condEntropy - 1 + gc (1 - W₁.condEntropy) (1 - W₂.condEntropy) ∧
     gq W₁.condEntropy W₂.condEntropy ≤ (CQChannel.checkCombine W₁ W₂).condEntropy :=
-  PolarCodes.theorem_1_2a_pure (toPolarCQChannel W₁) (toPolarCQChannel W₂) hW₂
+  let ⟨h1, h2, h3⟩ := PolarCodes.theorem_1_2a_pure (toPolarCQChannel W₁) (toPolarCQChannel W₂) hW₂
+  ⟨h1, h2, min_le_right _ _, h3⟩
 
 theorem theorem_1_2a_classical {d₁ d₂ : Type} [Fintype d₁] [DecidableEq d₁]
     [Fintype d₂] [DecidableEq d₂] (W₁ : CQChannel d₁) (W₂ : CQChannel d₂)
     (hW₂ : W₂.IsClassical) :
     gc W₁.condEntropy W₂.condEntropy ≤ (CQChannel.checkCombine W₁ W₂).condEntropy ∧
+    gq W₁.condEntropy W₂.condEntropy ≤ gc W₁.condEntropy W₂.condEntropy ∧
     gq W₁.condEntropy W₂.condEntropy ≤ (CQChannel.checkCombine W₁ W₂).condEntropy :=
-  PolarCodes.theorem_1_2a_classical (toPolarCQChannel W₁) (toPolarCQChannel W₂) hW₂
+  let ⟨h1, h2⟩ := PolarCodes.theorem_1_2a_classical (toPolarCQChannel W₁) (toPolarCQChannel W₂) hW₂
+  ⟨h1, min_le_left _ _, h2⟩
 
 theorem prop_4_2_four_branch {d₁ d₂ : Type} [Fintype d₁] [DecidableEq d₁]
     [Fintype d₂] [DecidableEq d₂] (W₁ : CQChannel d₁) (W₂ : CQChannel d₂) :
@@ -694,6 +734,11 @@ theorem theorem_1_2b_linear_splitting {d : Type} [Fintype d] [DecidableEq d] (W 
     W.minusChannel.condEntropy - W.condEntropy = W.condEntropy - W.plusChannel.condEntropy ∧
     theta0 * W.condEntropy * (1 - W.condEntropy) ≤ W.minusChannel.condEntropy - W.condEntropy :=
   PolarCodes.theorem_1_2b_linear_splitting (toPolarCQChannel W)
+
+theorem theorem_1_2b_endpoint_scaling :
+    Filter.Tendsto (fun δ : ℝ ↦ deltaGap δ (1 - (2 : ℝ) ^ (-δ)) / δ)
+      (nhdsWithin 0 (Set.Ioi 0)) (nhds 1) :=
+  PolarCodes.prop_4_3_asymptotic
 
 theorem theorem_1_2b_potential_contraction {d : Type} [Fintype d] [DecidableEq d]
     (W : CQChannel d) :
@@ -738,5 +783,39 @@ theorem theorem_1_3_equatorial_equality_relEntropy {x : ℝ} (hx0 : 0 ≤ x) (hx
         (relEntropy (dephaseState 0 le_rfl (by norm_num) (equatorialState x hx0 hx1))
           (dephaseState (1 / 2) (by norm_num) (by norm_num) (equatorialState x hx0 hx1))).toReal)) p) :=
   PolarCodes.theorem_1_3_equatorial_equality_relEntropy hx0 hx1 hp0 hp1
+
+theorem prop_2_2_D1 {d : Type} [Fintype d] [DecidableEq d] (W : CQChannel d) :
+    W.condEntropy + W.dual.condEntropy = 1 :=
+  PolarCodes.prop_2_2_D1 (toPolarCQChannel W)
+
+theorem prop_2_2_D2_channelEquiv {d₁ d₂ : Type} [Fintype d₁] [DecidableEq d₁]
+    [Fintype d₂] [DecidableEq d₂] (W₁ : CQChannel d₁) (W₂ : CQChannel d₂) :
+    (W₁.checkCombine W₂).dual.ChannelEquiv (W₁.dual.varCombine W₂.dual) ∧
+    (W₁.varCombine W₂).dual.ChannelEquiv (W₁.dual.checkCombine W₂.dual) := by
+  have ⟨h1, h2⟩ := PolarCodes.prop_2_2_D2_channelEquiv (toPolarCQChannel W₁) (toPolarCQChannel W₂)
+  exact ⟨channelEquiv_of_polar (fun b ↦ by cases b <;> rfl) (fun b ↦ by cases b <;> rfl) h1,
+         channelEquiv_of_polar (fun b ↦ by cases b <;> rfl) (fun b ↦ by cases b <;> rfl) h2⟩
+
+theorem prop_2_2_D3_channelEquiv {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1 / 2)
+    {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
+    (bscChannel p hp0 (by linarith)).dual.ChannelEquiv
+      (pureChannel (1 - 2 * p) (by linarith) (by linarith)) ∧
+    (pureChannel (1 - 2 * p) (by linarith) (by linarith)).dual.ChannelEquiv
+      (bscChannel p hp0 (by linarith)) ∧
+    (becChannel ε hε0 hε1).dual.ChannelEquiv
+      (becChannel (1 - ε) (by linarith) (by linarith)) := by
+  have ⟨h1, h2, h3⟩ := PolarCodes.prop_2_2_D3_channelEquiv hp0 hp1 hε0 hε1
+  exact ⟨channelEquiv_of_polar (fun b ↦ by cases b <;> rfl) (fun b ↦ by cases b <;> rfl) h1,
+         channelEquiv_of_polar (fun b ↦ by cases b <;> rfl) (fun b ↦ by cases b <;> rfl) h2,
+         channelEquiv_of_polar (fun b ↦ by cases b <;> rfl) (fun b ↦ by cases b <;> rfl) h3⟩
+
+theorem dual_isoEquiv_of_purification {d E : Type} [Fintype d] [DecidableEq d]
+    [Fintype E] [DecidableEq E] (W : CQChannel d)
+    (A₀ A₁ : Matrix d E ℂ)
+    (hA₀ : A₀ * A₀ᴴ = (W.out false).mat)
+    (hA₁ : A₁ * A₁ᴴ = (W.out true).mat) :
+    W.dual.IsoEquiv (purificationalDual W A₀ A₁ hA₀ hA₁) := by
+  have h := PolarCodes.dual_isoEquiv_of_purification (toPolarCQChannel W) A₀ A₁ hA₀ hA₁
+  exact isoEquiv_of_polar (fun b ↦ by cases b <;> rfl) (fun b ↦ by cases b <;> rfl) h
 
 end PolarCodesChallenge
