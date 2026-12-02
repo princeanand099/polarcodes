@@ -575,7 +575,8 @@ theorem corollary_5_5_simultaneous_css_polarization :
       PolarCodes.treeProb n (fun b ↦
       PolarCodes.polarFidelity (toPolarCQChannel W_P) n b ≤ thresh) := by
     classical
-    unfold PolarCodes.treeProb
+    rw [← treeProb_eq, ← treeProb_eq]
+    unfold treeProb
     congr 1
     have hcard : (Finset.univ.filter (fun b : Fin n → Bool ↦
         PolarCodes.polarFidelity (toPolarCQChannel W_P) n (fun k ↦ !b k) ≤ thresh)).card =
