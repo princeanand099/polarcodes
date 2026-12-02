@@ -40,7 +40,7 @@ theorem corollary_5_5_simultaneous_css_polarization :
             treeProb n (fun b ↦
               polarFidelity W_A n b ≤
                 (2 : ℝ) ^ (-(200 : ℝ) * ((2 : ℝ) ^ n) ^ (49047 / 100000 : ℝ)) ∧
-              polarFidelity W_P n b ≤
+              polarFidelity W_P n (fun k ↦ !b k) ≤
                 (2 : ℝ) ^ (-(200 : ℝ) * ((2 : ℝ) ^ n) ^ (49047 / 100000 : ℝ))) := by
   sorry
 
@@ -112,7 +112,8 @@ theorem prop_4_2_four_branch {d₁ d₂ : Type} [Fintype d₁] [DecidableEq d₁
 
 theorem theorem_1_2b_linear_splitting {d : Type} [Fintype d] [DecidableEq d] (W : CQChannel d) :
     W.minusChannel.condEntropy - W.condEntropy = W.condEntropy - W.plusChannel.condEntropy ∧
-    theta0 * W.condEntropy * (1 - W.condEntropy) ≤ W.minusChannel.condEntropy - W.condEntropy := by
+    theta0 * W.condEntropy * (1 - W.condEntropy) ≤ W.minusChannel.condEntropy - W.condEntropy ∧
+    (5673 : ℝ) / 100000 < theta0 := by
   sorry
 
 theorem theorem_1_2b_endpoint_scaling :
@@ -122,7 +123,8 @@ theorem theorem_1_2b_endpoint_scaling :
 
 theorem theorem_1_2b_potential_contraction {d : Type} [Fintype d] [DecidableEq d]
     (W : CQChannel d) :
-    (W.minusChannel.potential + W.plusChannel.potential) / 2 ≤ Lambda0 * W.potential := by
+    (W.minusChannel.potential + W.plusChannel.potential) / 2 ≤ Lambda0 * W.potential ∧
+    Lambda0 < (99960 : ℝ) / 100000 := by
   sorry
 
 theorem theorem_1_3_dephasing_sdpi {d : Type} [Fintype d] [DecidableEq d]
@@ -145,6 +147,10 @@ theorem theorem_1_3_dephasing_sdpi_relEntropy {d : Type} [Fintype d] [DecidableE
     relEntropy (dephaseState 0 le_rfl (by norm_num) Ψ)
       (dephaseState (1 / 2) (by norm_num) (by norm_num) Ψ) ≠ ⊤ ∧
     (relEntropy (dephaseState p hp0 (le_trans hp1 (by norm_num)) Ψ)
+      (dephaseState (1 / 2) (by norm_num) (by norm_num) Ψ)).toReal ≤ 1 ∧
+    (relEntropy (dephaseState 0 le_rfl (by norm_num) Ψ)
+      (dephaseState (1 / 2) (by norm_num) (by norm_num) Ψ)).toReal ≤ 1 ∧
+    (relEntropy (dephaseState p hp0 (le_trans hp1 (by norm_num)) Ψ)
       (dephaseState (1 / 2) (by norm_num) (by norm_num) Ψ)).toReal ≤
       1 - h2 (binConv (h2Inv (1 -
         (relEntropy (dephaseState 0 le_rfl (by norm_num) Ψ)
@@ -158,6 +164,10 @@ theorem theorem_1_3_equatorial_equality_relEntropy {x : ℝ} (hx0 : 0 ≤ x) (hx
     relEntropy (dephaseState 0 le_rfl (by norm_num) (equatorialState x hx0 hx1))
       (dephaseState (1 / 2) (by norm_num) (by norm_num) (equatorialState x hx0 hx1)) ≠ ⊤ ∧
     (relEntropy (dephaseState p hp0 (le_trans hp1 (by norm_num)) (equatorialState x hx0 hx1))
+      (dephaseState (1 / 2) (by norm_num) (by norm_num) (equatorialState x hx0 hx1))).toReal ≤ 1 ∧
+    (relEntropy (dephaseState 0 le_rfl (by norm_num) (equatorialState x hx0 hx1))
+      (dephaseState (1 / 2) (by norm_num) (by norm_num) (equatorialState x hx0 hx1))).toReal ≤ 1 ∧
+    (relEntropy (dephaseState p hp0 (le_trans hp1 (by norm_num)) (equatorialState x hx0 hx1))
       (dephaseState (1 / 2) (by norm_num) (by norm_num) (equatorialState x hx0 hx1))).toReal =
       1 - h2 (binConv (h2Inv (1 -
         (relEntropy (dephaseState 0 le_rfl (by norm_num) (equatorialState x hx0 hx1))
@@ -165,7 +175,8 @@ theorem theorem_1_3_equatorial_equality_relEntropy {x : ℝ} (hx0 : 0 ≤ x) (hx
   sorry
 
 theorem prop_2_2_D1 {d : Type} [Fintype d] [DecidableEq d] (W : CQChannel d) :
-    W.condEntropy + W.dual.condEntropy = 1 := by
+    W.condEntropy + W.dual.condEntropy = 1 ∧
+    W.symCapacity + W.dual.symCapacity = 1 := by
   sorry
 
 theorem prop_2_2_D2_channelEquiv {d₁ d₂ : Type} [Fintype d₁] [DecidableEq d₁]

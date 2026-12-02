@@ -493,6 +493,15 @@ private lemma channelEquiv_of_polar {d₁ d₂ : Type} [Fintype d₁] [Decidable
     rw [hmat, h₁ b]
     exact hM b
 
+private lemma relEntropy_dephaseState_toReal_le_one {d : Type} [Fintype d] [DecidableEq d]
+    (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (Ψ : DensityOp (Bool × d)) :
+    (relEntropy (dephaseState p hp0 hp1 Ψ)
+      (dephaseState (1 / 2) (by norm_num) (by norm_num) Ψ)).toReal ≤ 1 := by
+  change (PolarCodes.relEntropy (PolarCodes.dephaseState p hp0 hp1 (toPolarDensityOp Ψ))
+    (PolarCodes.dephaseState (1 / 2) (by norm_num) (by norm_num) (toPolarDensityOp Ψ))).toReal ≤ 1
+  rw [PolarCodes.relEntropy_dephaseState_toReal_eq, PolarCodes.dephaseCoherence_eq_qjs]
+  exact (PolarCodes.qjs_mem_Icc _ _).2
+
 theorem theorem_1_1_quantum_polar_poly_blocklength :
     ∃ (μ C₀ : ℝ), 0 < μ ∧ 0 < C₀ ∧
       ∀ {d : Type} [Fintype d] [DecidableEq d] (W : CQChannel d)
@@ -550,25 +559,67 @@ theorem corollary_5_5_simultaneous_css_polarization :
             treeProb n (fun b ↦
               polarFidelity W_A n b ≤
                 (2 : ℝ) ^ (-(200 : ℝ) * ((2 : ℝ) ^ n) ^ (49047 / 100000 : ℝ)) ∧
-              polarFidelity W_P n b ≤
+              polarFidelity W_P n (fun k ↦ !b k) ≤
                 (2 : ℝ) ^ (-(200 : ℝ) * ((2 : ℝ) ^ n) ^ (49047 / 100000 : ℝ))) := by
-  rcases PolarCodes.corollary_5_5_simultaneous_css_polarization.{0} with ⟨μ, C₀, hμ, hC₀, h⟩
+  rcases PolarCodes.theorem_1_1_quantum_polar_poly_blocklength.{0} with ⟨μ, C₀, hμ, hC₀, h⟩
   refine ⟨μ, C₀, hμ, hC₀, ?_⟩
   intro d₁ d₂ _ _ _ _ W_A W_P ε hε0 hε1 n hn
-  have hW := h (toPolarCQChannel W_A) (toPolarCQChannel W_P) hε0 hε1 n hn
-  have hpred : (fun b ↦
-      polarFidelity W_A n b ≤
-        (2 : ℝ) ^ (-(200 : ℝ) * ((2 : ℝ) ^ n) ^ (49047 / 100000 : ℝ)) ∧
-      polarFidelity W_P n b ≤
-        (2 : ℝ) ^ (-(200 : ℝ) * ((2 : ℝ) ^ n) ^ (49047 / 100000 : ℝ))) =
-    (fun b ↦
-      PolarCodes.polarFidelity (toPolarCQChannel W_A) n b ≤
-        (2 : ℝ) ^ (-(200 : ℝ) * ((2 : ℝ) ^ n) ^ (49047 / 100000 : ℝ)) ∧
-      PolarCodes.polarFidelity (toPolarCQChannel W_P) n b ≤
-        (2 : ℝ) ^ (-(200 : ℝ) * ((2 : ℝ) ^ n) ^ (49047 / 100000 : ℝ))) := by
+  set thresh : ℝ := (2 : ℝ) ^ (-(200 : ℝ) * ((2 : ℝ) ^ n) ^ (49047 / 100000 : ℝ))
+  have h4 : 1 / (ε / 4) = 4 / ε := by field_simp
+  have hA := h (toPolarCQChannel W_A) (show 0 < ε / 4 by linarith) (show ε / 4 < 1 by linarith)
+    n (by rw [h4]; exact hn)
+  have hP := h (toPolarCQChannel W_P) (show 0 < ε / 4 by linarith) (show ε / 4 < 1 by linarith)
+    n (by rw [h4]; exact hn)
+  have hflip : PolarCodes.treeProb n (fun b ↦
+      PolarCodes.polarFidelity (toPolarCQChannel W_P) n (fun k ↦ !b k) ≤ thresh) =
+      PolarCodes.treeProb n (fun b ↦
+      PolarCodes.polarFidelity (toPolarCQChannel W_P) n b ≤ thresh) := by
+    classical
+    unfold PolarCodes.treeProb
+    congr 1
+    have hcard : (Finset.univ.filter (fun b : Fin n → Bool ↦
+        PolarCodes.polarFidelity (toPolarCQChannel W_P) n (fun k ↦ !b k) ≤ thresh)).card =
+        (Finset.univ.filter (fun b : Fin n → Bool ↦
+        PolarCodes.polarFidelity (toPolarCQChannel W_P) n b ≤ thresh)).card := by
+      refine Finset.card_bij (fun b _ ↦ fun k ↦ !b k) ?_ ?_ ?_
+      · intro b hb
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb ⊢
+        exact hb
+      · intro b₁ _ b₂ _ heq
+        funext k
+        have hk := congr_fun heq k
+        cases hb1 : b₁ k <;> cases hb2 : b₂ k <;> simp_all
+      · intro b hb
+        refine ⟨fun k ↦ !b k, ?_, ?_⟩
+        · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb ⊢
+          have hinv : (fun k ↦ !(!b k)) = b := by funext k; simp
+          rwa [hinv]
+        · funext k; simp
+    exact_mod_cast hcard
+  have hunion := PolarCodes.treeProb_union n
+    (fun b ↦ ¬(PolarCodes.polarFidelity (toPolarCQChannel W_A) n b ≤ thresh))
+    (fun b ↦ ¬(PolarCodes.polarFidelity (toPolarCQChannel W_P) n (fun k ↦ !b k) ≤ thresh))
+  have hcomplA := PolarCodes.treeProb_compl n
+    (fun b ↦ PolarCodes.polarFidelity (toPolarCQChannel W_A) n b ≤ thresh)
+  have hcomplP := PolarCodes.treeProb_compl n
+    (fun b ↦ PolarCodes.polarFidelity (toPolarCQChannel W_P) n (fun k ↦ !b k) ≤ thresh)
+  have hcomplAP := PolarCodes.treeProb_compl n (fun b ↦
+    PolarCodes.polarFidelity (toPolarCQChannel W_A) n b ≤ thresh ∧
+    PolarCodes.polarFidelity (toPolarCQChannel W_P) n (fun k ↦ !b k) ≤ thresh)
+  have hcongr : PolarCodes.treeProb n (fun b ↦
+      ¬(PolarCodes.polarFidelity (toPolarCQChannel W_A) n b ≤ thresh ∧
+        PolarCodes.polarFidelity (toPolarCQChannel W_P) n (fun k ↦ !b k) ≤ thresh)) =
+      PolarCodes.treeProb n (fun b ↦
+      ¬(PolarCodes.polarFidelity (toPolarCQChannel W_A) n b ≤ thresh) ∨
+      ¬(PolarCodes.polarFidelity (toPolarCQChannel W_P) n (fun k ↦ !b k) ≤ thresh)) :=
+    PolarCodes.treeProb_congr n (fun _ ↦ not_and_or)
+  have hpred : (fun b ↦ polarFidelity W_A n b ≤ thresh ∧
+      polarFidelity W_P n (fun k ↦ !b k) ≤ thresh) =
+    (fun b ↦ PolarCodes.polarFidelity (toPolarCQChannel W_A) n b ≤ thresh ∧
+      PolarCodes.polarFidelity (toPolarCQChannel W_P) n (fun k ↦ !b k) ≤ thresh) := by
     ext b; rw [polarFidelity_eq, polarFidelity_eq]
   rw [symCapacity_eq W_A, symCapacity_eq W_P, treeProb_eq, hpred]
-  exact hW
+  linarith
 
 theorem corollary_5_5_quantum_private_polar_coding :
     ∃ (μ C₀ : ℝ), 0 < μ ∧ 0 < C₀ ∧
@@ -732,8 +783,10 @@ theorem prop_4_2_four_branch {d₁ d₂ : Type} [Fintype d₁] [DecidableEq d₁
 
 theorem theorem_1_2b_linear_splitting {d : Type} [Fintype d] [DecidableEq d] (W : CQChannel d) :
     W.minusChannel.condEntropy - W.condEntropy = W.condEntropy - W.plusChannel.condEntropy ∧
-    theta0 * W.condEntropy * (1 - W.condEntropy) ≤ W.minusChannel.condEntropy - W.condEntropy :=
-  PolarCodes.theorem_1_2b_linear_splitting (toPolarCQChannel W)
+    theta0 * W.condEntropy * (1 - W.condEntropy) ≤ W.minusChannel.condEntropy - W.condEntropy ∧
+    (5673 : ℝ) / 100000 < theta0 :=
+  let ⟨h1, h2⟩ := PolarCodes.theorem_1_2b_linear_splitting (toPolarCQChannel W)
+  ⟨h1, h2, PolarCodes.theta0_gt⟩
 
 theorem theorem_1_2b_endpoint_scaling :
     Filter.Tendsto (fun δ : ℝ ↦ deltaGap δ (1 - (2 : ℝ) ^ (-δ)) / δ)
@@ -742,8 +795,9 @@ theorem theorem_1_2b_endpoint_scaling :
 
 theorem theorem_1_2b_potential_contraction {d : Type} [Fintype d] [DecidableEq d]
     (W : CQChannel d) :
-    (W.minusChannel.potential + W.plusChannel.potential) / 2 ≤ Lambda0 * W.potential :=
-  PolarCodes.theorem_1_2b_potential_contraction (toPolarCQChannel W)
+    (W.minusChannel.potential + W.plusChannel.potential) / 2 ≤ Lambda0 * W.potential ∧
+    Lambda0 < (99960 : ℝ) / 100000 :=
+  ⟨PolarCodes.theorem_1_2b_potential_contraction (toPolarCQChannel W), PolarCodes.Lambda0_lt⟩
 
 theorem theorem_1_3_dephasing_sdpi {d : Type} [Fintype d] [DecidableEq d]
     (Ψ : DensityOp (Bool × d)) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1 / 2) :
@@ -765,11 +819,19 @@ theorem theorem_1_3_dephasing_sdpi_relEntropy {d : Type} [Fintype d] [DecidableE
     relEntropy (dephaseState 0 le_rfl (by norm_num) Ψ)
       (dephaseState (1 / 2) (by norm_num) (by norm_num) Ψ) ≠ ⊤ ∧
     (relEntropy (dephaseState p hp0 (le_trans hp1 (by norm_num)) Ψ)
+      (dephaseState (1 / 2) (by norm_num) (by norm_num) Ψ)).toReal ≤ 1 ∧
+    (relEntropy (dephaseState 0 le_rfl (by norm_num) Ψ)
+      (dephaseState (1 / 2) (by norm_num) (by norm_num) Ψ)).toReal ≤ 1 ∧
+    (relEntropy (dephaseState p hp0 (le_trans hp1 (by norm_num)) Ψ)
       (dephaseState (1 / 2) (by norm_num) (by norm_num) Ψ)).toReal ≤
       1 - h2 (binConv (h2Inv (1 -
         (relEntropy (dephaseState 0 le_rfl (by norm_num) Ψ)
           (dephaseState (1 / 2) (by norm_num) (by norm_num) Ψ)).toReal)) p) :=
-  PolarCodes.theorem_1_3_dephasing_sdpi_relEntropy (toPolarDensityOp Ψ) hp0 hp1
+  let ⟨h1, h2, h3⟩ := PolarCodes.theorem_1_3_dephasing_sdpi_relEntropy (toPolarDensityOp Ψ) hp0 hp1
+  ⟨h1, h2,
+   relEntropy_dephaseState_toReal_le_one p hp0 (le_trans hp1 (by norm_num)) Ψ,
+   relEntropy_dephaseState_toReal_le_one 0 le_rfl (by norm_num) Ψ,
+   h3⟩
 
 theorem theorem_1_3_equatorial_equality_relEntropy {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
     {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1 / 2) :
@@ -778,15 +840,25 @@ theorem theorem_1_3_equatorial_equality_relEntropy {x : ℝ} (hx0 : 0 ≤ x) (hx
     relEntropy (dephaseState 0 le_rfl (by norm_num) (equatorialState x hx0 hx1))
       (dephaseState (1 / 2) (by norm_num) (by norm_num) (equatorialState x hx0 hx1)) ≠ ⊤ ∧
     (relEntropy (dephaseState p hp0 (le_trans hp1 (by norm_num)) (equatorialState x hx0 hx1))
+      (dephaseState (1 / 2) (by norm_num) (by norm_num) (equatorialState x hx0 hx1))).toReal ≤ 1 ∧
+    (relEntropy (dephaseState 0 le_rfl (by norm_num) (equatorialState x hx0 hx1))
+      (dephaseState (1 / 2) (by norm_num) (by norm_num) (equatorialState x hx0 hx1))).toReal ≤ 1 ∧
+    (relEntropy (dephaseState p hp0 (le_trans hp1 (by norm_num)) (equatorialState x hx0 hx1))
       (dephaseState (1 / 2) (by norm_num) (by norm_num) (equatorialState x hx0 hx1))).toReal =
       1 - h2 (binConv (h2Inv (1 -
         (relEntropy (dephaseState 0 le_rfl (by norm_num) (equatorialState x hx0 hx1))
           (dephaseState (1 / 2) (by norm_num) (by norm_num) (equatorialState x hx0 hx1))).toReal)) p) :=
-  PolarCodes.theorem_1_3_equatorial_equality_relEntropy hx0 hx1 hp0 hp1
+  let ⟨h1, h2, h3⟩ := PolarCodes.theorem_1_3_equatorial_equality_relEntropy hx0 hx1 hp0 hp1
+  ⟨h1, h2,
+   relEntropy_dephaseState_toReal_le_one p hp0 (le_trans hp1 (by norm_num)) (equatorialState x hx0 hx1),
+   relEntropy_dephaseState_toReal_le_one 0 le_rfl (by norm_num) (equatorialState x hx0 hx1),
+   h3⟩
 
 theorem prop_2_2_D1 {d : Type} [Fintype d] [DecidableEq d] (W : CQChannel d) :
-    W.condEntropy + W.dual.condEntropy = 1 :=
-  PolarCodes.prop_2_2_D1 (toPolarCQChannel W)
+    W.condEntropy + W.dual.condEntropy = 1 ∧
+    W.symCapacity + W.dual.symCapacity = 1 :=
+  ⟨PolarCodes.prop_2_2_D1 (toPolarCQChannel W),
+   PolarCodes.prop_2_2_D1_symCapacity (toPolarCQChannel W)⟩
 
 theorem prop_2_2_D2_channelEquiv {d₁ d₂ : Type} [Fintype d₁] [DecidableEq d₁]
     [Fintype d₂] [DecidableEq d₂] (W₁ : CQChannel d₁) (W₂ : CQChannel d₂) :
